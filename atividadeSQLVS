@@ -1,0 +1,76 @@
+program.cs
+using System;
+using System.Data.SqlClient;
+
+class Program
+{
+    static string conexao =
+        @"Server=(localdb)\MSSQLLocalDB;Database=AtividadeSQL;Trusted_Connection=True;";
+
+    static void Main()
+    {
+        CriarTabela();
+        InserirDados();
+        ConsultaA();
+    }
+
+    static void CriarTabela()
+    {
+        string sql = @"
+        IF OBJECT_ID('itens_nf', 'U') IS NULL
+        CREATE TABLE itens_nf (
+            id_nf INT,
+            id_item INT,
+            cod_prod INT,
+            valor_unit DECIMAL(10,2),
+            quantidade INT,
+            desconto INT NULL
+        );";
+
+        Executar(sql);
+        Console.WriteLine("Tabela criada.");
+    }
+
+    static void InserirDados()
+    {
+        string sql = @"
+        INSERT INTO itens_nf VALUES
+        (1,1,1,25.00,10,5),
+        (1,2,2,13.50,3,NULL),
+        (1,3,3,15.00,2,NULL),
+        (1,4,4,10.00,1,NULL),
+        (1,5,5,30.00,1,NULL);";
+
+        Executar(sql);
+        Console.WriteLine("Dados inseridos.");
+    }
+
+    static void ConsultaA()
+    {
+        string sql = @"
+        SELECT id_nf, id_item, cod_prod, valor_unit
+        FROM itens_nf
+        WHERE desconto IS NULL OR desconto = 0;";
+
+        using var conn = new SqlConnection(conexao);
+        conn.Open();
+        using var cmd = new SqlCommand(sql, conn);
+        using var dr = cmd.ExecuteReader();
+
+        Console.WriteLine("\nItens sem desconto:");
+        while (dr.Read())
+        {
+            Console.WriteLine(
+                $"NF:{dr["id_nf"]} Item:{dr["id_item"]} Produto:{dr["cod_prod"]} Valor:{dr["valor_unit"]}"
+            );
+        }
+    }
+
+    static void Executar(string sql)
+    {
+        using var conn = new SqlConnection(conexao);
+        conn.Open();
+        using var cmd = new SqlCommand(sql, conn);
+        cmd.ExecuteNonQuery();
+    }
+}
